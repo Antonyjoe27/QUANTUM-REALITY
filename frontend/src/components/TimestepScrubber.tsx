@@ -15,7 +15,8 @@ export function TimestepScrubber({
   onStepChange,
   disabled = false,
 }: TimestepScrubberProps) {
-  const [isPlaying, setIsPlaying] = useState(false)
+  const [playbackActive, setPlaybackActive] = useState(false)
+  const isPlaying = playbackActive && currentStep < maxSteps && !disabled
 
   // Autoplay effect
   useEffect(() => {
@@ -23,47 +24,44 @@ export function TimestepScrubber({
 
     const interval = setInterval(() => {
       if (currentStep >= maxSteps) {
-        setIsPlaying(false)
+        setPlaybackActive(false)
       } else {
-        onStepChange(currentStep + 1)
+        const nextStep = currentStep + 1
+        onStepChange(nextStep)
+        if (nextStep >= maxSteps) {
+          setPlaybackActive(false)
+        }
       }
     }, 380)
 
     return () => clearInterval(interval)
   }, [isPlaying, currentStep, maxSteps, onStepChange, disabled])
 
-  // Stop playback if step reaches max
-  useEffect(() => {
-    if (currentStep >= maxSteps && isPlaying) {
-      setIsPlaying(false)
-    }
-  }, [currentStep, maxSteps, isPlaying])
-
   const handleStepBack = () => {
-    setIsPlaying(false)
+    setPlaybackActive(false)
     if (currentStep > 0) {
       onStepChange(currentStep - 1)
     }
   }
 
   const handleStepForward = () => {
-    setIsPlaying(false)
+    setPlaybackActive(false)
     if (currentStep < maxSteps) {
       onStepChange(currentStep + 1)
     }
   }
 
   const handleReset = () => {
-    setIsPlaying(false)
+    setPlaybackActive(false)
     onStepChange(0)
   }
 
   const togglePlay = () => {
     if (currentStep >= maxSteps) {
       onStepChange(0)
-      setIsPlaying(true)
+      setPlaybackActive(true)
     } else {
-      setIsPlaying(!isPlaying)
+      setPlaybackActive(!isPlaying)
     }
   }
 
@@ -124,7 +122,7 @@ export function TimestepScrubber({
           step={1}
           value={currentStep}
           onChange={(e) => {
-            setIsPlaying(false)
+            setPlaybackActive(false)
             onStepChange(parseInt(e.target.value, 10))
           }}
           disabled={disabled}

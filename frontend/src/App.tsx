@@ -29,7 +29,7 @@ export default function App() {
   const [maxSteps, setMaxSteps] = useState<number>(15)
   const [currentStep, setCurrentStep] = useState<number>(15)
   const [simulationData, setSimulationData] = useState<DecoherenceWalkResponse | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isLoading, setIsLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
 
   // Abort controller to prevent race conditions from overlapping runs
@@ -85,18 +85,49 @@ export default function App() {
 
   // Initial backend check and initial simulation fetch on mount
   useEffect(() => {
-    checkBackendHealth()
-      .then(() => setIsBackendOnline(true))
-      .catch(() => setIsBackendOnline(false))
+    let ignore = false
 
-    runSimulation(15, 0.5)
+    checkBackendHealth()
+      .then(() => {
+        if (!ignore) setIsBackendOnline(true)
+      })
+      .catch(() => {
+        if (!ignore) setIsBackendOnline(false)
+      })
+
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
+    fetchDecoherenceSimulation(
+      {
+        max_steps: 15,
+        noise_strength: 0.5,
+      },
+      controller.signal
+    )
+      .then((response) => {
+        if (!ignore) {
+          setSimulationData(response)
+          setIsBackendOnline(true)
+          setIsLoading(false)
+        }
+      })
+      .catch((err: unknown) => {
+        if (ignore || (err instanceof Error && err.name === 'AbortError')) {
+          return
+        }
+        const message = err instanceof Error ? err.message : 'Unknown connection error'
+        setError(message)
+        setIsLoading(false)
+      })
 
     return () => {
+      ignore = true
       if (abortControllerRef.current) {
         abortControllerRef.current.abort()
       }
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
   // Preset selection handler: populates parameters and triggers genuine backend run
   const handleSelectPreset = useCallback(

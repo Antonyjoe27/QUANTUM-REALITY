@@ -11,12 +11,10 @@ interface ScientificChartsProps {
 export function ScientificCharts({ simulationData, currentStep }: ScientificChartsProps) {
   const [hoveredPointX, setHoveredPointX] = useState<number | null>(null)
 
-  if (!simulationData || simulationData.timesteps.length === 0) {
-    return null
-  }
-
-  const currentSnapshot: DecoherenceTimestepSnapshot =
-    simulationData.timesteps[currentStep] || simulationData.timesteps[0]
+  const hasData = Boolean(simulationData && simulationData.timesteps.length > 0)
+  const currentSnapshot: DecoherenceTimestepSnapshot | null = hasData
+    ? (simulationData!.timesteps[currentStep] || simulationData!.timesteps[0])
+    : null
 
   // Dimensions for SVG charts
   const width = 500
@@ -29,9 +27,20 @@ export function ScientificCharts({ simulationData, currentStep }: ScientificChar
   const plotH = height - padT - padB
 
   // Chart 1: Spatial Distribution curves
-  const curStep = currentSnapshot.step
+  const curStep = currentSnapshot?.step ?? 0
 
   const distributionData = useMemo(() => {
+    if (!currentSnapshot) {
+      return {
+        noisyPath: '',
+        idealPath: '',
+        classicalPath: '',
+        maxP: 1.0,
+        mapX: () => padL + plotW / 2,
+        mapY: (p: number) => padT + plotH - p * plotH,
+      }
+    }
+
     const t = curStep
     const nDist = currentSnapshot.noisy.distribution
     const iDist = currentSnapshot.ideal.distribution
@@ -88,6 +97,10 @@ export function ScientificCharts({ simulationData, currentStep }: ScientificChar
 
   // Chart 2: Standard Deviation vs Timestep
   const stdDevChartData = useMemo(() => {
+    if (!simulationData || simulationData.timesteps.length === 0) {
+      return { noisyPath: '', idealPath: '', classicalPath: '', maxSigma: 1, currentX: padL }
+    }
+
     const allSnaps = simulationData.timesteps
     const maxT = simulationData.max_steps
     if (maxT === 0) return { noisyPath: '', idealPath: '', classicalPath: '', maxSigma: 1, currentX: padL }
@@ -117,6 +130,11 @@ export function ScientificCharts({ simulationData, currentStep }: ScientificChar
 
     return { noisyPath, idealPath, classicalPath, maxSigma, currentX }
   }, [simulationData, curStep, plotW, plotH, padL, padT])
+
+  // Guard against unpopulated simulation data safely after all hooks execute
+  if (!simulationData || simulationData.timesteps.length === 0 || !currentSnapshot) {
+    return null
+  }
 
   // Handle hover crosshair on distribution chart
   const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
