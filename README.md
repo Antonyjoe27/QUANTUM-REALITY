@@ -6,42 +6,81 @@
 [![React: 18](https://img.shields.io/badge/react-18.x-61dafb.svg)](https://reactjs.org/)
 [![Qiskit: 2.x](https://img.shields.io/badge/qiskit-2.x-6929C4.svg)](https://qiskit.org/)
 
-**QUANTUM REALITY** is an interactive scientific instrument and 3D simulation workbench investigating quantum-to-classical transition phenomena. By introducing phase damping (dephasing) noise to the coin operation of a discrete-time quantum walk (DTQW) on a 1D lattice, this application demonstrates how the probability distribution transitions from coherent quantum spreading (two-peaked, ballistic expansion) to classical behavior (Gaussian diffusion), quantified rigorously via standard deviation analysis.
+**QUANTUM REALITY** is an interactive 3D simulation workbench and scientific instrument exploring the quantum-to-classical transition. By introducing phase damping (dephasing) noise to the coin operation of a discrete-time quantum walk (DTQW) on a 1D line, this project demonstrates and quantifies how the probability distribution evolves from quantum ballistic spreading (two peaks) to classical Gaussian diffusion.
 
 ---
 
-## 🔬 Scientific Foundations
+## 🔬 Scientific Model & Mathematics
 
-1. **Model**: Discrete-time quantum walk (DTQW) on a 1D lattice with a Hadamard coin:
-   $$\hat{H} = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
-2. **Noise Model**: Phase damping / dephasing channel parameterized by $\gamma \in [0, 1]$ applied to the coin state after each coin toss:
-   $$\mathcal{E}(\rho) = (1 - \gamma)\rho + \gamma Z \rho Z$$
-3. **Statistical Indicators**:
-   - Position probability: $P(x, t) = \operatorname{Tr}(\vert x \rangle \langle x \vert \, \rho(t))$
-   - Mean position: $\mu(t) = \sum_x x \cdot P(x, t)$
-   - Standard deviation: $\sigma(t) = \sqrt{\sum_x (x - \mu(t))^2 \cdot P(x, t)}$
-4. **Diffusion Regimes**:
-   - **Ballistic (Ideal Quantum)**: $\sigma(t) \propto t$ (quadratic speedup, two-peaked wavefront)
-   - **Diffusive (Strongly Decohered / Classical)**: $\sigma(t) \propto \sqrt{t}$ (Gaussian central limit profile)
+### 1. Quantum Walk Model
+A discrete-time quantum walk (DTQW) on a one-dimensional integer lattice where the coin state space is spanned by $\{|0\rangle, |1\rangle\}$.
+
+- **Hadamard Coin Operation**:
+```text
+          1   [ 1   1 ]
+H_coin = ---  [       ]
+         √2   [ 1  -1 ]
+```
+
+- **Conditional Shift Operator**:
+```text
+S = ∑_x ( |x+1⟩⟨x| ⊗ |0⟩⟨0| + |x-1⟩⟨x| ⊗ |1⟩⟨1| )
+```
+
+---
+
+### 2. Decoherence & Noise Channel
+After each coin operation, phase damping (dephasing noise) with strength **γ ∈ [0, 1]** is applied to the coin qubit:
+
+```text
+E(ρ) = (1 - γ) ρ + γ (Z ρ Z)
+```
+- **γ = 0.0**: Pure coherent quantum walk (zero noise).
+- **γ = 1.0**: Complete dephasing at every step (classical random walk limit).
+
+---
+
+### 3. Statistical Quantities & Analysis
+
+| Quantity | Formula | Physical Meaning |
+| :--- | :--- | :--- |
+| **Position Probability** | `P(x, t) = Tr( |x⟩⟨x| · ρ(t) )` | Probability of finding the walker at site `x` at timestep `t` |
+| **Mean Position** | `μ(t) = ∑ x · P(x, t)` | Center of mass of the probability wavepacket |
+| **Standard Deviation** | `σ(t) = √[ ∑ (x - μ(t))² · P(x, t) ]` | Spatial spread and dispersion of the walk |
+| **Classical Reference** | `σ_classical(t) = √t` | Baseline standard deviation for an unbiased classical random walk |
+
+---
+
+### 4. Diffusion Regimes
+
+- **Coherent Quantum Regime (γ = 0)**:
+  - Spreading: **Ballistic** (`σ(t) ∝ t`)
+  - Shape: Characteristic **two-peaked wavefront** spreading rapidly away from origin.
+- **Decohered Classical Regime (γ → 1)**:
+  - Spreading: **Diffusive** (`σ(t) ∝ √t`)
+  - Shape: Symmetrical **Gaussian bell curve** centered around origin.
 
 ---
 
 ## 🎨 Design System
 
 Styled according to the **Obsidian & Champagne Gold** aesthetic:
-- **Obsidian**: `#101112`
-- **Deep Graphite**: `#1B1A18`
-- **Graphite Panels**: `#272625`
-- **Champagne Gold**: `#C6A66B`
-- **Highlight Gold**: `#D9BD87`
-- **Warm Ivory**: `#F0E9DB`
-- **Secondary Text**: `#A9A196`
+
+| Token | Hex Code | Purpose |
+| :--- | :--- | :--- |
+| **Obsidian** | `#101112` | Canvas and background |
+| **Deep Graphite** | `#1B1A18` | Container panels |
+| **Graphite Panels** | `#272625` | Card backgrounds and borders |
+| **Champagne Gold** | `#C6A66B` | Primary metrics and wave height accents |
+| **Highlight Gold** | `#D9BD87` | Active controls and focal highlights |
+| **Warm Ivory** | `#F0E9DB` | Primary text and labels |
+| **Secondary Text** | `#A9A196` | Subtitles and axis descriptions |
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
-```
+```text
 QUANTUM-REALITY/
 ├── backend/
 │   ├── app/
@@ -99,7 +138,7 @@ QUANTUM-REALITY/
      source .venv/bin/activate
      ```
 
-3. Install the dependencies:
+3. Install backend dependencies:
    ```bash
    pip install -r requirements.txt
    ```
@@ -119,7 +158,7 @@ QUANTUM-REALITY/
    cd frontend
    ```
 
-2. Install npm dependencies:
+2. Install npm packages:
    ```bash
    npm install
    ```
@@ -128,30 +167,30 @@ QUANTUM-REALITY/
    ```bash
    npm run dev
    ```
-   Open your browser and navigate to `http://localhost:5173`.
+   Open your browser at `http://localhost:5173`.
 
 ---
 
-## 📊 Features
+## 📊 Interactive Features
 
-- **Interactive 3D Workbench**: Real-time rendering of the 1D quantum walk lattice with state heights and coin representations.
-- **Scientific Visualization**: Dynamic dual-panel charts displaying:
-  - Spatial Probability Distribution $P(x, t)$ comparison (Ideal vs Noisy vs Classical).
-  - Standard Deviation vs Time $\sigma(t)$ tracking ballistic ($\propto t$) versus diffusive ($\propto \sqrt{t}$) scaling.
-- **Timestep Scrubber**: Interactive step-by-step navigation and smooth playback across timesteps.
-- **Scientific Presets**: Instant experimentation with preset configurations (Pure Coherent, Weak Noise, Intermediate Decoherence, and Classical Limit).
+- **3D Quantum Lattice Workbench**: Real-time 3D visualization showing walker site states and probability bars.
+- **Dual Scientific Charts**:
+  - **Probability Distribution P(x, t)**: Comparative curves for Ideal Quantum, Noisy, and Classical walks.
+  - **Standard Deviation vs Time σ(t)**: Empirical tracking against `σ_classical = √t` to visualize ballistic vs diffusive transition.
+- **Interactive Scrubber & Playback**: Timeline slider with automatic play/pause loop to observe walk dynamics over time.
+- **Preset Scenarios**: One-click scientific scenarios (Pure Coherent, Weak Noise, Intermediate Decoherence, and Full Classical Limit).
 
 ---
 
-## 🧪 Testing
+## 🧪 Testing & Verification
 
-Run backend tests:
+Run backend unit tests:
 ```bash
 cd backend
 .venv\Scripts\python -m pytest
 ```
 
-Build and verify the frontend:
+Run frontend verification build:
 ```bash
 cd frontend
 npm run build
